@@ -9,6 +9,7 @@ function getFileType(currentFile: File) {
 } //end of get File Type function
 
 function creatingHistoryItem(historyFile: File) {
+  
   const currentDate = new Date();
   const dateAndTime = currentDate.toISOString().split("T");
 
@@ -109,8 +110,11 @@ async function getCloudData(
   load: (value: boolean)=> void,
   signal?: AbortSignal
 ) {
+
+  const setAppProcess = userStore.getState().setAppProcessing
   try {
     load(true)
+    setAppProcess(true)
     const connectToCloud = await fetch("/api/get-user-data", { method: "GET", signal });
 
     if (!connectToCloud.ok) throw new Error("Failed to connect to server!.");
@@ -165,12 +169,10 @@ async function getCloudData(
           ownerName: comment.ownerName,
           ownerId: comment.ownerId,
           createdDate: comment.createdDate,
-          expireDate: comment.expireDate,
           commentMessage: comment.commentMessage,
         });
       } //end 4 loop
     } // end of if
-
 
   
   } catch (err: unknown) {
@@ -179,6 +181,7 @@ async function getCloudData(
   }
   finally{
     if (!signal?.aborted) load(false);
+    setAppProcess(false)
   }
 } //end of connect to cloud function
 

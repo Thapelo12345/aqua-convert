@@ -1,53 +1,51 @@
-"use client"
-import LogoutButton from "./ui/logoutButton";
-import { userStore } from "../stateManagement/userState";
-import Image from "next/image";
+"use client";
 import SmallerLoader from "./smallerLoader";
 import LogInBtn from "./ui/logBtn";
+import { userStore } from "../stateManagement/userState";
+import { Quicksand } from "next/font/google";
+import { motion } from "framer-motion";
+
+const quicksand = Quicksand({
+  weight: "400",
+  subsets: ["latin"],
+});
 
 type PROPS = {
   authLoad: boolean;
-   setDialog: (value: boolean) => void;
-  };
+  setDialog: (value: boolean) => void;
+};
 
 export default function NavBar({ authLoad, setDialog }: PROPS) {
-const loggedIn = userStore((state)=> state.userLoggedIn)
-const userAvatar = userStore((state)=> state.userAvatarUrl)
-const userName = userStore((state)=> state.name)
+  const userIsLoggedIn = userStore((state) => state.userLoggedIn);
+  const userName = userStore((state)=> state.name)
 
   return (
     <div className="mt-5 md:mt-0">
-      <nav 
-      className="flex flex-row items-end gap-3 justify-end py-4 px-4 w-full h-full"
-      >
-        
-        {(!loggedIn && !authLoad) && (
-         <LogInBtn btnAction={()=> setDialog(true)}/>
-        )}
-
-        {(loggedIn && !authLoad) && (
-          <div className="group flex flex-row items-center justify-center gap-4">
-            <h6 className="text-sm group-hover:hidden text-white transintion-all duration-700">{userName}</h6>
-            <div 
-            className="border-2 border-white rounded-full overflow-hidden"
-            style={{boxShadow: "inset 1.5px 1.5px 5px black, inset -1.5px -1.5px 5px black"}}
-            >
-
-            <Image
-            src={userAvatar || "/icons/default-icon.jpg"}
-            alt="user Photo"
-            width={30}
-            height={10}
-            unoptimized
-            crossOrigin="anonymous"
-            referrerPolicy="no-referrer"
-            />
-            </div>
-          <LogoutButton />
+      <nav className="flex flex-row items-end gap-3 justify-end py-4 px-4 w-full h-full">
+        {!authLoad && (
+          <div className="flex flex-row text-sm items-center justify-center">
+            {!authLoad && userIsLoggedIn &&  userName !== "" && (
+              <div className="overflow-hidden">
+                <motion.h6
+                  className={`${quicksand.className} text-xs md:text-sm mx-4 font-extrabold`}
+                  style={{textShadow: "0 0 3px black, 0.5px 0.5px 2px cyan"}}
+                  initial={{
+                    x: 200,
+                  }}
+                  animate={{ x: 0 }}
+                  transition={{
+                    duration: 1,
+                    delay: 2,
+                  }}
+                >
+                  {userName.toUpperCase()}
+                </motion.h6>
+              </div>
+            )}
+            <LogInBtn btnAction={() => setDialog(true)} />
           </div>
         )}
-
-          {authLoad && <SmallerLoader />}
+        {authLoad && <SmallerLoader />}
       </nav>
     </div>
   );

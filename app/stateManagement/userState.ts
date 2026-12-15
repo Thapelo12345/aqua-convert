@@ -14,7 +14,6 @@ ownerAvatar: string;
 ownerName: string;
 ownerId: string;
 createdDate: string;
-expireDate: string;
 commentMessage: string;
 }
 

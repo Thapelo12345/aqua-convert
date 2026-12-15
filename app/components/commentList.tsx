@@ -8,7 +8,7 @@ export default function CommentList() {
   return (
     <div className="flex flex-col max-h-120 w-[98%] px-4 p-2 overflow-hidden">
       <h4 className="text-center shrink-0">Read Comment</h4>
-      <div className="scroll-track min-h-0 flex-1 lg:grid lg:grid-cols-2 gap-2 items-start w-full py-4 overflow-x-hidden overflow-y-auto">
+      <div className="scroll-track min-h-0 flex-1 lg:grid lg:grid-cols-2 gap-2 w-full py-4 overflow-x-hidden overflow-y-auto">
       {
         usersComments.map((comment)=>(
         <CommentComponent
@@ -22,6 +22,7 @@ export default function CommentList() {
         />
         ))
       }
+
     </div>
     </div>
   );

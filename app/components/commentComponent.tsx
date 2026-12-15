@@ -1,5 +1,4 @@
 "use client"
-
 import {
   TrashIcon,
   PencilIcon,
@@ -43,6 +42,8 @@ export default function CommentComponent({
   const updateComment = userStore((state)=> state.updateComment)
   const removeComment = userStore((state)=> state.removeComment)
 
+  const setAppProcess = userStore((state)=> state.setAppProcessing)
+
   const { data: session } = authClient.useSession();
   const userId = session?.user?.id ?? null;
 
@@ -55,7 +56,7 @@ export default function CommentComponent({
 
   return (
     <div
-      className="border border-white/20 bg-black/10 w-full md:w-[80%] lg:w-full m-2 p-2 rounded-md"
+      className="border border-white/20 bg-black/10 w-full md:w-[80%] lg:w-full m-2 p-2 py-4 rounded-md"
       style={{
         backdropFilter: "blur(15px)",
         boxShadow: "1px 1px 9px rgba(0, 0, 0, 0.4)",
@@ -63,7 +64,9 @@ export default function CommentComponent({
     >
       {/* this is the users header  */}
       <div className="my-2">
-        <div className="flex flex-row items-center gap-2">
+        <div className="flex flex-row items-center gap-2 overflow-y-auto">
+
+          <span className="w-5 h-5">
           <Image
             src= {imageUrl === "" ? "/icons/default-icon.jpg" : imageUrl}
             alt="user icon preview"
@@ -73,6 +76,7 @@ export default function CommentComponent({
             crossOrigin="anonymous"
             referrerPolicy="no-referrer"
           />
+          </span>
 
           <h5 className="text-[cyan] space-x-0.5 text-sm">{userName}</h5>
         </div>
@@ -81,10 +85,13 @@ export default function CommentComponent({
         </p>
       </div>
 
+      {/* Main body container */}
+      <div className="flex flex-col justify-between h-[80%] ">
+
       {/* This will be the user's comment text */}
-      <div className="max-h-55">
+      <div className=" max-h-55">
         {!editting ? (
-          <p className="text-sm">{comment}</p>
+          <p className="text-sm max-h-full p-2 overflow-y-auto">{comment}</p>
         ) : (
           <textarea
             className="resize-none w-full h-40 p-2 focus:outline-0 text-sm"
@@ -99,11 +106,11 @@ export default function CommentComponent({
         )}
       </div>
 
-
       {/* Main comment buttons */}
       {(!editting && !load) && (
         <div className="flex flex-row gap-4 my-4">
 
+          {/* editt button  */}
           <button
             className="cursor-pointer"
             style={{display: ownerId === userId ? "block" : "none"}}
@@ -113,14 +120,15 @@ export default function CommentComponent({
             <PencilIcon className="text-white w-3.5 h-3.5" />
           </button>
 
+            {/* Delete Button */}
           <button className="cursor-pointer"
           style={{display: ownerId === userId ? "block" : "none"}}
            aria-label="delete Comment"
            onClick={async()=>{
-
             try{
 
               setLoad(true)
+              setAppProcess(true)
               const deleteComment = await fetch("/api/delete-comment", {
                 method: "DELETE",
                 headers: { "Content-Type" : "application/json"},
@@ -144,7 +152,10 @@ export default function CommentComponent({
               console.log(err)
               alert(`Error deleting:  ${err instanceof Error ? err.message : "Failed to delete comment!."}`);
             }
-            finally{setLoad(false)}
+            finally{
+              setAppProcess(false)
+              setLoad(false)
+            }
            }}
            >
             <TrashIcon className="text-white w-3.5 h-3.5" />
@@ -209,6 +220,7 @@ export default function CommentComponent({
       )}
 
       {load && (<SmallerLoader />)}
+</div>
     </div>
   );
 }
