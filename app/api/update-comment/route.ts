@@ -40,7 +40,7 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    await connectDB();
+   if (mongoose.connection.readyState !== 1) await connectDB();
 
     const updated = await Comment.findOneAndUpdate(
       { _id: parsedBody.data.commentId, ownerId: session.user.id },

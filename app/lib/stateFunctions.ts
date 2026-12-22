@@ -136,45 +136,12 @@ async function getCloudData(
     }
 
     const { setName, setEmail, setAvatar, setItemsHistory } =
-      userStore.getState();
+    userStore.getState();
     setName(userDetails.name);
     setEmail(userDetails.email);
     setAvatar(userDetails.image);
     setItemsHistory(userDetails.historyItems);
-
-    if (userStore.getState().usersComments.length === 0) {
-      const cloudServer = await fetch("/api/get-comments", { method: "GET", signal });
-
-      if (!cloudServer.ok)
-        throw new Error("Failed to connect to Comment Server!.");
-
-      const cloudComments = await cloudServer.json();
-
-      if (cloudComments.message !== "Recived all Comments Successfully")
-        throw new Error(cloudComments.message);
-
-      const allComments = cloudComments.data;
-
-      if (
-        signal?.aborted ||
-        userStore.getState().userId !== userDetails.userId
-      ) {
-        return;
-      }
-
-      for (const comment of allComments) {
-        userStore.getState().addComment({
-          commentId: comment._id,
-          ownerAvatar: comment.ownerAvatar,
-          ownerName: comment.ownerName,
-          ownerId: comment.ownerId,
-          createdDate: comment.createdDate,
-          commentMessage: comment.commentMessage,
-        });
-      } //end 4 loop
-    } // end of if
-
-  
+ 
   } catch (err: unknown) {
     if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
     alert(err instanceof Error ? err.message : "unknown cloud error!.");

@@ -3,6 +3,7 @@ import { Comment } from "@/app/schemas/schemas";
 import { connectDB } from "@/app/lib/mongooseConnection";
 import { auth } from "@/app/lib/auth";
 import { getExpireDate } from "@/app/lib/commentFunction";
+import mongoose from "mongoose"
 
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
 
     if(!commentMessage) throw new Error("No Comment Message was Recieved!.")
 
-    await connectDB();
+    if (mongoose.connection.readyState !== 1) await connectDB();
 
     const newComment = new Comment({
       ownerAvatar: userImage,

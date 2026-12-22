@@ -480,73 +480,6 @@ body {
   pointer-events: auto;
 }
 
-/* email notification card */
-.card {
-  position: relative;
-  width: 220px;
-  height: 270px;
-  border-radius: 14px;
-  z-index: 10;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 2px 20px 19px black, -2px -20px 19px black;
-  
-}
-
-.bg {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  width: 210px;
-  height: 260px;
-  z-index: 2;
-  background-image: linear-gradient(45deg, royalblue, skyblue, blue);
-  backdrop-filter: blur(24px);
-  border-radius: 10px;
-  padding: 2px;
-  overflow: hidden;
-  outline: 1px solid rgba(0, 255, 255, 0.2)
-}
-
-.blob {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 50%;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background-color: cyan;
-  opacity: 1;
-  filter: blur(12px);
-  animation: blob-bounce 5s infinite ease;
-}
-
-@keyframes blob-bounce {
-  0% {
-    transform: translate(-100%, -100%) translate3d(0, 0, 0);
-  }
-
-  25% {
-    transform: translate(-100%, -100%) translate3d(100%, 0, 0);
-  }
-
-  50% {
-    transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
-  }
-
-  75% {
-    transform: translate(-100%, -100%) translate3d(0, 100%, 0);
-  }
-
-  100% {
-    transform: translate(-100%, -100%) translate3d(0, 0, 0);
-  }
-}
-
 /* Smaller loader */
 /* From Uiverse.io by andrew-manzyk */ 
 .loader {
@@ -936,4 +869,112 @@ body {
     background: rgba(255, 255, 255, 0.06);
     text-shadow: none;
     box-shadow: none;
+}
+
+/* The verification OTP code form here */
+/* From Uiverse.io by reshades */ 
+.form2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #00000000;
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8.2px);
+  -webkit-backdrop-filter: blur(8.2px);
+  border: 1px solid #369eff66;
+  width: 15em;
+  height: 15em;
+}
+
+.content2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.form2 p {
+  color: #fff;
+  font-weight: bolder;
+}
+
+.path2 {
+  fill: #369eff
+}
+
+.svg2 {
+  filter: blur(20px);
+  z-index: -1;
+  position: absolute;
+  opacity: 50%;
+  animation: anim 3s infinite;
+}
+
+.inp {
+  margin-left: auto;
+  margin-right: auto;
+  white-space: 4px;
+}
+
+.input2 + .input2 {
+  margin-left: 0.3em
+}
+
+.input2 {
+  color: #fff;
+  height: 2em;
+  width: 2em;
+  float: left;
+  text-align: center;
+  background: #00000000;
+  outline: none;
+  border: 1px #369eff solid;
+  border-radius: 10px;
+  transition: all 0.6s ease;
+}
+
+.input2:focus {
+  outline: none;
+  border: 1px #fff solid;
+}
+
+.input2:not(:placeholder-shown) {
+  opacity: 40%
+}
+
+.form2 button {
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #00000000;
+  color: #fff;
+  width: 8.4em;
+  height: 2.2em;
+  border: #369eff 0.2em solid;
+  border-radius: 11px;
+  transition: all 0.5s ease;
+}
+
+.form2 button:hover {
+  background-color: #369eff;
+}
+
+.form2 button:disabled{
+  opacity: 0.5;
+  border: #2c363f 0.2em solid;
+}
+
+@keyframes anim {
+  0% {
+    transform: translateY(-70px);
+  }
+
+  50% {
+    transform: translateY(-19px);
+  }
+
+  100% {
+    transform: translateY(-70px);
+  }
 }

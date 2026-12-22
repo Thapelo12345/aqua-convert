@@ -17,7 +17,7 @@ export async function DELETE(req: NextRequest){
     if (typeof commentId !== "string" || !mongoose.isValidObjectId(commentId))
       throw new Error("Invalid comment ID.")
 
-    await connectDB();
+    if (mongoose.connection.readyState !== 1) await connectDB();
 
     const result = await Comment.deleteOne({ _id: commentId, ownerId: userId })
 

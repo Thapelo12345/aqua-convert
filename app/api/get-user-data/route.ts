@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { User } from "@/app/schemas/schemas";
 import { auth } from "@/app/lib/auth";
 import { connectDB } from "@/app/lib/mongooseConnection";
+import mongoose from "mongoose"
 
 export async function GET(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
@@ -12,7 +13,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    await connectDB();
+    
+    if (mongoose.connection.readyState !== 1) await connectDB();
 
     const user = await User.findByIdAndUpdate(
       id,

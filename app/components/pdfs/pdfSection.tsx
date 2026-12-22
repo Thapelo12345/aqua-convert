@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import InputComponent from "../ui/inputComponent";
-import { Atom } from "react-loading-indicators";
+import SphereLoader from "../sphereLoader";
 import Loader from "../loader";
 import Button from "../ui/button";
 import { compressPdf } from "../../lib/pdfFunctions";
@@ -94,6 +94,7 @@ export default function PdfComponent() {
                 undefined,
                 validImagesRef.current,
               )
+            
             }
           />
 
@@ -111,6 +112,10 @@ export default function PdfComponent() {
                 setPercentage,
                 validImagesRef.current,
               );
+
+              setClearDoc(true)
+              setImageName(null)
+              setDocFile([])
             }}
           />
 
@@ -330,17 +335,9 @@ export default function PdfComponent() {
 
       {load && (
         <div className="load-section">
-          <Atom
-            color={[
-              "#E4F5F6",
-              "#baf057",
-              "#6dff00",
-              "#3437e6",
-              "#9200ff",
-              "#00ecff",
-            ]}
-            text={loadAction}
-            textColor="White"
+          <SphereLoader 
+          loaderAction={loadAction} 
+          loaderSize="small"
           />
           {loadBar && <Loader percentage={percentage} />}
         </div>

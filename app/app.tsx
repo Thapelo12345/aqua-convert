@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import PdfComponent from "./components/pdfs/pdfSection";
 import VideoComponent from "./components/videos/videoSection";
 import Footer from "./components/footer";
@@ -7,11 +8,13 @@ import CommentSection from "./components/commetSection";
 import { Lobster } from "next/font/google";
 import { authClient } from "./lib/auth-client";
 import NavBar from "./components/navBar";
-import FormDialog from "./components/authForm";
+import FormDialog from "./components/forms/authForm";
 import HistoryList from "./components/historyList";
 import { getCloudData } from "./lib/stateFunctions";
 import { userStore } from "./stateManagement/userState";
 import CommentList from "./components/commentList";
+import SphereLoader from "./components/sphereLoader";
+import MiniError from "./components/errorHandlers/miniError";
 
 const lobster = Lobster({
   weight: "400",
@@ -19,7 +22,7 @@ const lobster = Lobster({
 });
 
 export default function App() {
-  const { data: session, refetch } = authClient.useSession();
+  const { data: session } = authClient.useSession();
   const setUserLogin = userStore((state) => state.setLoggedIn);
 
   const setId = userStore((state) => state.setUserId);
@@ -38,55 +41,18 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
 
-    if (session && !userIsLoggedIn) {
+    if (session && !userStore.getState().userLoggedIn) {
       setId(session.user.id);
       void getCloudData(setAuthLoading, controller.signal);
       setUserLogin(true);
     }
 
-    // this checks if the the is no session and if user has been loggedIn
-    else if (!session && userIsLoggedIn) clear();
+    return () => controller.abort();
+  }, [session, setUserLogin, setId]);
 
-    return () => {
-      controller.abort();
-      clear();
-    };
-  }, [session, setUserLogin, clear, setId]);
-
-  // Verification callbacks can notify the original tab even before a session loads.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("verified") !== "true") return;
-
-    if ("BroadcastChannel" in window) {
-      const channel = new BroadcastChannel("auth");
-      channel.postMessage("email-verified");
-      channel.close();
-    }
-
-    // clean the URL so this doesn't re-run
-    window.history.replaceState({}, "", "/");
-
-    window.setTimeout(() => {
-      window.close();
-      if (!window.closed) setVerificationTabOpen(true);
-    }, 500);
-  }, []);
-
-  // ORIGINAL TAB: listen and refresh the session
-  useEffect(() => {
-    if (!("BroadcastChannel" in window)) return;
-    const channel = new BroadcastChannel("auth");
-
-    channel.onmessage = (e) => {
-      if (e.data === "email-verified") {
-        void refetch();
-        setDialog(false);
-      }
-    };
-
-    return () => channel.close();
-  }, [refetch]);
+    if (!session && userIsLoggedIn) clear();
+  }, [session, userIsLoggedIn, clear]);
 
   useEffect(() => {
     const video = backgroundVideoRef.current;
@@ -97,7 +63,9 @@ export default function App() {
   }, [pauseBackground]);
 
   return (
-    <main className="relative flex flex-col p-0 m-0 w-screen min-h-screen overflow-x-hidden">
+    <main
+      className={`relative flex flex-col p-0 m-0 w-screen min-h-screen overflow-x-hidden`}
+    >
       <FormDialog openDialog={openDialog} setDialog={setDialog} />
 
       {verificationTabOpen && (
@@ -151,16 +119,15 @@ export default function App() {
             <span className="text-[cyan]">Convert</span>
           </h1>
 
-            <div className="relative w-full flex flex-col md:flex-row justify-evenly items-start md:mx-0 m-4">
-              <PdfComponent />
-              <VideoComponent />
-            </div>
+          <div className="relative w-full flex flex-col md:flex-row justify-evenly items-start md:mx-0 m-4">
+            <PdfComponent />
+            <VideoComponent />
+          </div>
 
           <div className="flex flex-col-reverse lg:grid lg:grid-cols-2 gap-4 px-4">
             <CommentSection />
             <HistoryList />
           </div>
-
           <CommentList />
         </>
       </div>

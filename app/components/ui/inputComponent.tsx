@@ -64,6 +64,7 @@ export default function InputComponent({
   const captureControllerRef = useRef<AbortController | null>(null);
   const activeVideoRef = useRef<File | null>(selectedVideo);
 
+
   useEffect(() => {
     if(inputType !== "media") return
 
@@ -107,6 +108,7 @@ export default function InputComponent({
     onDrop: async (acceptedFiles, fileRejections) => {
       if (fileRejections.length > 0) {
         const rejectedFiles = fileRejections
+
           .map(({ file, errors }) => {
             const reasons = errors.map((error) => error.message).join(", ");
             return `${file.name}${reasons ? `: ${reasons}` : ""}`;
@@ -167,6 +169,7 @@ export default function InputComponent({
       } //end of outer if
 
       else {
+        
         // checking if all input files are images
         const validImages = acceptedFiles
           .map((file) => file.name)
@@ -178,8 +181,8 @@ export default function InputComponent({
         const validPdf = acceptedFiles
           .map((file) => file.name)
           .every((name) => name.toLowerCase().endsWith(".pdf"));
-
-        setImageValidation?.(validImages);
+          
+          setImageValidation?.(validImages);
 
         if (acceptedFiles.length > 1) {
           if (validImages)

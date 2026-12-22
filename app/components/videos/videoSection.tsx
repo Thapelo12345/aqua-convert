@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import InputComponent from "../ui/inputComponent";
-import { Atom } from "react-loading-indicators";
+import SphereLoader from "../sphereLoader";
 import { ConvertVideo } from "../../lib/videoFunctions";
 import { MAX_VIDEO_INPUT_BYTES } from "../../lib/videoLimits";
 import Button from "../ui/button";
@@ -181,17 +181,9 @@ export default function VideoComponent() {
 
       <div className="load-section">
         {load && (
-          <Atom
-            color={[
-              "#E4F5F6",
-              "#baf057",
-              "#6dff00",
-              "#3437e6",
-              "#9200ff",
-              "#00ecff",
-            ]}
-            text={loadAction}
-            textColor="White"
+          <SphereLoader 
+          loaderAction={loadAction}
+          loaderSize="small"
           />
         )}
         {loadBar && <Loader percentage={loadPercentage} />}

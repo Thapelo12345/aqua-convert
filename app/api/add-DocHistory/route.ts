@@ -2,6 +2,7 @@ import { User } from "@/app/schemas/schemas";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/app/lib/auth";
 import { connectDB } from "@/app/lib/mongooseConnection";
+import mongoose from "mongoose";
 
 export async function POST(req: NextRequest) {
 
@@ -15,7 +16,8 @@ export async function POST(req: NextRequest) {
   try {
     
     const { newHistoryItems } = await req.json();
-    await connectDB();
+    
+    if (mongoose.connection.readyState !== 1) await connectDB();
 
     const updatedRecord = await User.findByIdAndUpdate(
     userId,
