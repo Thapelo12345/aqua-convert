@@ -3,43 +3,47 @@ import { TrashIcon, PencilIcon } from "@heroicons/react/24/solid";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import { userStore } from "../stateManagement/userState";
-import { authClient } from "../lib/auth-client";
 import SmallerLoader from "./smallerLoader";
 import { getMonthName } from "../lib/commentFunction";
+import { getPageIndexes } from "../lib/commentFunction";
 
 type PROPS = {
+  currentUserId: string | undefined;
   commentId: string;
   ownerId: string;
   imageUrl: string;
   userName: string;
   createDate: string;
   commentMessage: string;
+  turnOffBtn: boolean;
+  currentPageNumber: number;
+  setOnOff: (value: boolean)=> void;
+  setPageIndexes:(value: number[])=> void;
+  setCurrentPageNumber: (value: number)=> void;
 };
 
-function getResponseMessage(body: unknown): string | null {
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "message" in body &&
-    typeof body.message === "string"
-  ) {
-    return body.message;
-  }
-  return null;
-}
-
 export default function CommentComponent({
+  currentUserId,
   commentId,
   ownerId,
   imageUrl,
   userName,
   createDate,
   commentMessage,
+  currentPageNumber,
+  turnOffBtn,
+  setOnOff,
+  setPageIndexes,
+  setCurrentPageNumber,
 }: PROPS) {
   const updateComment = userStore((state) => state.updateComment);
   const removeComment = userStore((state) => state.removeComment);
 
+  const usersComments = userStore((state)=> state.usersComments)
+  const userIsLoggedIn = userStore((state)=> state.userLoggedIn)
+
   const setAppProcess = userStore((state) => state.setAppProcessing);
+  const decrementComments = userStore((state)=> state.decrementComments)
 
   const dayRef = useRef(new Date(createDate).getDate());
   const monthRef = useRef(getMonthName(new Date(createDate).getMonth()));
@@ -47,9 +51,6 @@ export default function CommentComponent({
 
   // this will be display on the posted on
   const formattedDate = ` ${dayRef.current} ${monthRef.current} ${yearRef.current}`;
-
-  const { data: session } = authClient.useSession();
-  const userId = session?.user?.id ?? null;
 
   const [load, setLoad] = useState(false);
   const [editting, setEditting] = useState(false);
@@ -110,13 +111,15 @@ export default function CommentComponent({
         </div>
 
         {/* Main comment buttons */}
-        {!editting && !load && (
-          <div className="flex flex-row gap-4 my-4">
+        {(!editting && !load) && (
+          <div className="py-2 flex flex-row gap-4 my-4">
+
             {/* editt button  */}
             <button
-              className="cursor-pointer"
-              style={{ display: ownerId === userId ? "block" : "none" }}
+              className="cursor-pointer disabled:opacity-30"
+              style={{ display: ownerId === currentUserId && userIsLoggedIn ? "block" : "none" }}
               aria-label="Edit Comment"
+              disabled={turnOffBtn}
               onClick={() => setEditting(true)}
             >
               <PencilIcon className="text-white w-3.5 h-3.5" />
@@ -124,39 +127,53 @@ export default function CommentComponent({
 
             {/* Delete Button */}
             <button
-              className="cursor-pointer"
-              style={{ display: ownerId === userId ? "block" : "none" }}
+              className="cursor-pointer disabled:opacity-30"
+              style={{ display: ownerId === currentUserId && userIsLoggedIn ? "block" : "none" }}
               aria-label="delete Comment"
+              disabled={turnOffBtn}
               onClick={async () => {
                 try {
                   setLoad(true);
+                  setOnOff(true)
                   setAppProcess(true);
+
                   const deleteComment = await fetch("/api/delete-comment", {
                     method: "DELETE",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ commentId }),
                   });
+                  
+                  if (!deleteComment.ok) 
+                    throw new Error("Failed to connect to Server.");
+                  
+                  const serverData = await deleteComment.json()
 
-                  const data: unknown = await deleteComment.json();
-                  const message = getResponseMessage(data);
-                  if (!deleteComment.ok) {
-                    throw new Error(
-                      message ??
-                        `Failed to delete comment (HTTP ${deleteComment.status}).`,
-                    );
+                  if (serverData.message !== "Comment deleted successfully.")
+                    throw new Error(serverData.message ?? "Failed to delete comment.");
+
+                  const newIndexes = getPageIndexes(usersComments.length - 1, currentPageNumber)
+
+                  if(newIndexes.length === 0 && currentPageNumber > 1){
+                    const secondIndexes = getPageIndexes(usersComments.length - 1, currentPageNumber - 1)
+                    
+                    if(secondIndexes.length !== 0){
+                      setPageIndexes(secondIndexes)
+                      setCurrentPageNumber(currentPageNumber - 1)
+                    }
+                    
                   }
+                  else setPageIndexes(newIndexes)
 
-                  if (message !== "Comment deleted successfully.")
-                    throw new Error(message ?? "Failed to delete comment.");
                   removeComment(commentId);
+                  decrementComments()
+                  
                 } catch (err: unknown) {
                   console.log(err);
-                  alert(
-                    `Error deleting:  ${err instanceof Error ? err.message : "Failed to delete comment!."}`,
-                  );
+                  alert(`Error deleting:\n  ${err instanceof Error ? err.message : "Failed to delete comment!."}`);
                 } finally {
                   setAppProcess(false);
                   setLoad(false);
+                  setOnOff(false)
                 }
               }}
             >
@@ -169,11 +186,12 @@ export default function CommentComponent({
         {editting && !load && (
           <div className="flex flex-row items-start justify-start py-2 gap-2 w-full">
             <button
-              className="border border-white p-2 px-4 text-xs rounded-md cursor-pointer"
-              disabled={load}
+              className="border border-white p-2 px-4 text-xs rounded-md cursor-pointer disabled:opacity-30"
+              disabled={load || turnOffBtn}
               onClick={async () => {
                 const submittedComment = commentRef.current;
                 setLoad(true);
+                setOnOff(true)
 
                 try {
                   const commentResposne = await fetch("/api/update-comment", {
@@ -185,16 +203,14 @@ export default function CommentComponent({
                     }),
                   });
 
-                  const data: unknown = await commentResposne.json();
-                  const message = getResponseMessage(data);
-                  if (!commentResposne.ok) {
-                    throw new Error(
-                      message ??
-                        `Failed to update comment (HTTP ${commentResposne.status}).`,
-                    );
-                  }
-                  if (message !== "Comment updated successfully")
-                    throw new Error(message ?? "Failed to update comment");
+                  
+                  if (!commentResposne.ok) 
+                    throw new Error(`Failed to update comment (HTTP ${commentResposne.status}).`);
+
+                  const serverData = await commentResposne.json()
+                  
+                  if (serverData.message !== "Comment updated successfully")
+                    throw new Error(serverData.message ?? "Failed to update comment");
 
                   // Update React state using the captured value
                   setComment(submittedComment);
@@ -207,6 +223,7 @@ export default function CommentComponent({
                   alert("This comment error: " + errMessage);
                 } finally {
                   setLoad(false);
+                  setOnOff(false)
                 }
               }}
             >
@@ -214,7 +231,8 @@ export default function CommentComponent({
             </button>
 
             <button
-              className="p-2 border border-white text-xs rounded-md cursor-pointer"
+              className="p-2 border border-white text-xs rounded-md cursor-pointer disabled:opacity-30"
+              disabled={turnOffBtn}
               onClick={() => {
                 setComment(commentMessage);
                 commentRef.current = commentMessage;

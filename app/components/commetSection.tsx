@@ -6,6 +6,10 @@ import { authClient } from "../lib/auth-client"
 import SmallerLoader from "./smallerLoader"
 
 export default function CommentSection(){
+
+    const incrementComments = userStore((state)=> state.incrementComments)
+    const userIsCurrentlyPosting = userStore((state)=> state.setPostingComment)
+
     const commentMessageRef = useRef("")
     const postingRef = useRef(false)
 
@@ -16,6 +20,7 @@ export default function CommentSection(){
     const userId = session?.user?.id ?? null;
 
     const appProcessing = userStore((state)=> state.appIsProcessing)
+    const userIsLoggedIn = userStore((state)=> state.userLoggedIn)
 
     const userImage = userStore((state)=> state.userAvatarUrl)
     const userName = userStore((state)=> state.name)
@@ -31,7 +36,7 @@ export default function CommentSection(){
             ref={textareaRef}
             className="scroll-track resize-none w-full md:w-1/2 lg:w-123 h-46 border focus:outline-none p-2 text-xs bg-black/20 border-white/20 rounded-md overflow-y-auto"
             style={{backdropFilter: "blur(5px)"}}
-            disabled={appProcessing}
+            disabled={appProcessing || !userIsLoggedIn}
             onChange={(e)=> commentMessageRef.current = e.target.value}
             >
             </textarea>
@@ -60,7 +65,6 @@ export default function CommentSection(){
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({ commentMessage })
             })
-
             
             if(!waitingForId.ok) throw new Error("Failed to post comment")
             const data = await waitingForId.json()
@@ -69,20 +73,23 @@ export default function CommentSection(){
             if (
                 typeof data.CloudCommentId !== "string" ||
                 typeof data.createdDate !== "string"
-            ) {
-                throw new Error("Invalid comment response.")
-            }
+            ) {throw new Error("Invalid comment response.")}
 
             const commentId = data.CloudCommentId
+
            
             addComment({
-                commentId,
-                ownerAvatar,
-                ownerName,
-                ownerId,
-                createdDate: data.createdDate,
-                commentMessage
+            commentId,
+            ownerAvatar,
+            ownerName,
+            ownerId,
+            createdDate: data.createdDate,
+            commentMessage
             })
+
+            incrementComments()
+            userIsCurrentlyPosting(true)
+            
             commentMessageRef.current = ""
             if (textareaRef.current) textareaRef.current.value = ""
             }//end of try

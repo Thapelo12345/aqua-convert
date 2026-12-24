@@ -10,15 +10,6 @@ type CLOUDCOMMENT = {
   commentMessage: string;
 }
 
-type COMMENT = {
-commentId: string;
-ownerAvatar: string;
-ownerName: string;
-ownerId: string;
-createdDate: string;
-commentMessage: string;
-}
-
 // This function lets me store array indexes that need to be display instead of searching the array
 function getPageIndexes(arrayLength: number, pageNumber: number): number[] {
   const commentsPerPage = 4;
@@ -44,6 +35,7 @@ function getExpireDate(dateString: string): Date {
 
   return date;
 }
+
 function getMonthName(month: number){
 
   switch(month){
@@ -92,10 +84,12 @@ async function loadComments(
   startLoading: (value: boolean)=> void, 
   setTotalPages: (value: number)=> void, 
   currentPageNumber: number,
-  setIndexes?: (value: number[])=> void,
-){
-  const allComment = userStore.getState().usersComments
+  setIndexes: (value: number[])=> void,
+  replaceExisting = false,
+): Promise<boolean> {
 
+  const allComment = userStore.getState().usersComments
+  
    try{
       startLoading(true)
       const getCloudComment = await fetch(`/api/get-comments?page=${currentPageNumber}`, {method: "GET"})
@@ -103,18 +97,23 @@ async function loadComments(
       if(!getCloudComment.ok) throw new Error("Failed to connect with Server!.")
   
       const commentData = await getCloudComment.json()
-      const cloudComments = commentData.comments
-  
-      if(cloudComments.length === 0) {
-        console.log("No Comments Found!.")
-        return
+
+      if(commentData.message === "No cloud Comments!.") {
+        if (replaceExisting) {
+          setIndexes([]);
+          userStore.getState().setComments([]);
+          userStore.getState().setTotalComments(0);
+          setTotalPages(0);
+        }
+        return true;
       }
+      const cloudComments = commentData.comments
   
       // This is the array copires the store comments array 
       // So instead of refreshing each time a new comment is added to the store i can just add one new array
-      const tempArray = allComment
+      const tempArray = replaceExisting ? [] : [...allComment]
       
-      if(cloudComments.length !== 0)
+      if(cloudComments.length > 0)
 
       cloudComments.forEach((comment: CLOUDCOMMENT)=> tempArray.push({
         commentId: comment._id,
@@ -125,14 +124,18 @@ async function loadComments(
         commentMessage: comment.commentMessage,
       }))
 
-      if(setIndexes) setIndexes(getPageIndexes(tempArray.length, 1))
+       
+      setIndexes(getPageIndexes(tempArray.length, currentPageNumber))
       
       userStore.getState().setComments(tempArray)
-     setTotalPages(commentData.totalComments / 4)
+      userStore.getState().setTotalComments(commentData.totalComments)
+      setTotalPages(Math.ceil(commentData.totalComments / 4))
+      return true;
     }
     catch(err: unknown){
       const errMessage = err instanceof Error ? err.message : "Internal server Error"
       alert(errMessage)
+      return false;
     }
     finally{startLoading(false)}
 

@@ -7,6 +7,7 @@ import FormBack from "./formBack";
 import ResetForm from "./resetForm";
 import { ErrorBoundary } from "react-error-boundary";
 import ErrorCard from "../ui/errorCard";
+import { userStore } from "@/app/stateManagement/userState";
 
 type PROPS = {
   openDialog: boolean;
@@ -24,6 +25,7 @@ export default function FormDialog({ openDialog, setDialog }: PROPS) {
   const [loadAction, setLoadAction] = useState("No Action Yet waitting!. still need to add one");
 
   const [openReset, setReset] = useState(false)
+  const setAppProccessing = userStore((state)=> state.setAppProcessing)
 
   const userRef = useRef("");
 
@@ -101,6 +103,7 @@ export default function FormDialog({ openDialog, setDialog }: PROPS) {
               e.preventDefault();
 
               try {
+                  setAppProccessing(true)
                 if (mode === "login") {
                   if (!loginEmailRef.current || !signinPasswordRef.current)
                     throw new Error("Missing input details!.");
@@ -151,6 +154,7 @@ export default function FormDialog({ openDialog, setDialog }: PROPS) {
                   } else alert(errMessage);
                 }
               }
+              finally{setAppProccessing(false)}
             }}
           >
             {!openReset ?

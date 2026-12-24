@@ -3,6 +3,9 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 import { Resend } from "resend";
 import { emailOTP } from "better-auth/plugins";
+import { Comment } from "../schemas/schemas";
+import { connectDB } from "./mongooseConnection";
+import mongoose from "mongoose";
 import VerifyEmailOtp from "@/app/components/verify-email-otp";
 
 const OTP_EXPIRES_IN_SECONDS = 60 * 2;
@@ -39,6 +42,16 @@ export const auth = betterAuth({
   basePath: "/api/auth",
   database: mongodbAdapter(db, { client, transaction: false }),
 
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        if (mongoose.connection.readyState !== 1) await connectDB();
+        await Comment.deleteMany({ ownerId: user.id }); // use your actual owner field
+      },
+    },
+  },
+  
   emailAndPassword: {
   enabled: true,
   requireEmailVerification: true, // blocks unverified email/password sign-ins
@@ -108,5 +121,4 @@ export const auth = betterAuth({
         mapProfileToUser: () => ({ emailVerified: true }),
         },
     },
-
 });

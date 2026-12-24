@@ -29,6 +29,7 @@ export default function App() {
   const userIsLoggedIn = userStore((state) => state.userLoggedIn);
 
   const clear = userStore((state) => state.resetState);
+  const appProccessing = userStore((state) => state.appIsProcessing);
 
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -41,14 +42,22 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
 
-    if (session && !userStore.getState().userLoggedIn) {
-      setId(session.user.id);
-      void getCloudData(setAuthLoading, controller.signal);
-      setUserLogin(true);
+    if (session && !userIsLoggedIn) {
+        
+      void getCloudData(setAuthLoading, controller.signal)
+      .then(()=>{
+      setId(session.user.id); 
+      setUserLogin(true)
+      })
+      .catch((err:unknown)=>{
+        console.error(err)
+        alert("Login Failed.")
+      })
+     
     }
 
     return () => controller.abort();
-  }, [session, setUserLogin, setId]);
+  }, [session]);
 
   useEffect(() => {
     if (!session && userIsLoggedIn) clear();

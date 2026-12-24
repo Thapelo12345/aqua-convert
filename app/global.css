@@ -792,14 +792,12 @@ body {
 
 /* new Login button */
 .btn-124 {
-    /* font-size: 13px; */
     font-size: 0.6rem;
     color: #e6ffff;
     background-image: linear-gradient(180deg, rgba(42, 154, 166, 0.85) 30%, transparent 70%);
     background-repeat: no-repeat;
     background-position: center 45%;
     background-size: 100% 200%;
-    /* padding: 6px 15px; */
     padding: clamp(4px, 1vw, 6px) clamp(5px, 2.5vw, 15px);
     border-radius: 20px;
     border: none;

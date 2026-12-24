@@ -25,6 +25,8 @@ type USER = {
   name: string;
   email: string;
   usersComments: COMMENT[];
+  totalComments: number;
+  userIsPostingComment: boolean;
   historyItems: HISTORY[];
 
   setUserId: (value: string)=> void;
@@ -36,10 +38,14 @@ type USER = {
   setComments: (value: COMMENT[]) => void;
   addComment: (value: COMMENT)=>void;
   removeComment: (commentId: string)=>void;
+  setTotalComments: (value: number)=> void;
+  incrementComments: ()=> void;
+  decrementComments: ()=> void;
   updateComment: (value1: string, value2: string)=> void;
   setItemsHistory: (value: HISTORY[]) => void;
   clearHistory: ()=>void;
   addHistoryItems: (value: HISTORY)=> void;
+  setPostingComment: (value: boolean)=> void;
   resetState: () => void;
 };
 
@@ -51,6 +57,8 @@ const userStore = create<USER>()((set) => ({
   name: "",
   email: "",
   usersComments: [],
+  totalComments: 0,
+  userIsPostingComment: false,
   historyItems: [],
 
   setUserId: (newId: string)=> set({userId: newId}),
@@ -65,11 +73,15 @@ const userStore = create<USER>()((set) => ({
   updateComment: (newComment: string, commentId: string)=> set((state)=>({
     usersComments: state.usersComments.map((comment)=> comment.commentId === commentId ? {...comment, commentMessage: newComment} : comment)
   })),
+  setTotalComments: (newValue: number)=> set({ totalComments: newValue }),
+  incrementComments: () => set((state) => ({totalComments: state.totalComments + 1})),
+  decrementComments: () => set((state) => ({totalComments: Math.max(0, state.totalComments - 1)})),
   setItemsHistory: (historyItems) => set({ historyItems }),
   clearHistory: ()=> set({historyItems: []}),
   addHistoryItems: (newHistoryItem: HISTORY)=> set((state)=>({
   historyItems: [...state.historyItems, newHistoryItem] 
   })),
+  setPostingComment: (newValue: boolean)=> set({userIsPostingComment: newValue}),
   resetState: () => set({
     userId: "",
     userLoggedIn: false,
@@ -77,7 +89,9 @@ const userStore = create<USER>()((set) => ({
     name: "",
     email: "",
     usersComments: [],
+    totalComments: 0,
     historyItems: [],
+    userIsPostingComment: false,
   }),
 }));
 

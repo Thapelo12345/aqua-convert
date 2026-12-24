@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Comment } from "@/app/schemas/schemas";
-import { connectDB } from "@/app/lib/mongooseConnection";
 import { auth } from "@/app/lib/auth";
 import { getExpireDate } from "@/app/lib/commentFunction";
-import mongoose from "mongoose"
+import {
+  CommentWriteUnavailableError,
+  withCommentWriteLock,
+} from "@/app/lib/commentWriteLock";
 
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
@@ -32,8 +34,6 @@ export async function POST(req: NextRequest) {
 
     if(!commentMessage) throw new Error("No Comment Message was Recieved!.")
 
-    if (mongoose.connection.readyState !== 1) await connectDB();
-
     const newComment = new Comment({
       ownerAvatar: userImage,
       ownerId: userId,
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       commentMessage,
     });
 
-    await newComment.save();
+    await withCommentWriteLock(userId, () => newComment.save());
 
     return NextResponse.json(
       {
@@ -57,6 +57,8 @@ export async function POST(req: NextRequest) {
     );
   } catch (err: unknown) {
     console.error("This is new comment Error:\n", err)
+    if (err instanceof CommentWriteUnavailableError)
+      return NextResponse.json({ message: err.message }, { status: 409 });
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
 }

@@ -107,13 +107,13 @@ function creatingHistoryItem(historyFile: File) {
 } //end creating History Item function
 
 async function getCloudData(
-  load: (value: boolean)=> void,
+  setAuthLoading: (value: boolean)=> void,
   signal?: AbortSignal
 ) {
 
   const setAppProcess = userStore.getState().setAppProcessing
   try {
-    load(true)
+    setAuthLoading(true)
     setAppProcess(true)
     const connectToCloud = await fetch("/api/get-user-data", { method: "GET", signal });
 
@@ -135,6 +135,8 @@ async function getCloudData(
       return;
     }
 
+    console.log('User Profile: \n', userDetails.image)
+
     const { setName, setEmail, setAvatar, setItemsHistory } =
     userStore.getState();
     setName(userDetails.name);
@@ -147,7 +149,10 @@ async function getCloudData(
     alert(err instanceof Error ? err.message : "unknown cloud error!.");
   }
   finally{
-    if (!signal?.aborted) load(false);
+    // if (!signal?.aborted) load(false);
+    
+    console.log("Finish getting user Data!.")
+    setAuthLoading(false)
     setAppProcess(false)
   }
 } //end of connect to cloud function
