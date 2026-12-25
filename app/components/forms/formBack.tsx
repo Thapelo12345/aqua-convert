@@ -22,7 +22,9 @@ loadAction,
 setMode
 }:PROPS) {
   return (
-    <div className="form_back">
+    <div className="form_back"
+    style={{ backdropFilter: "blur(20px)"}}
+    >
       <fieldset
         className="contents"
         disabled={mode !== "signup"}

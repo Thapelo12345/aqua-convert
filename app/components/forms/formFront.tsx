@@ -30,7 +30,9 @@ export default function FormFront({
   setReset,
 }: PROPS) {
   return (
-    <div className="form_front">
+    <div className="form_front"
+    style={{ backdropFilter: "blur(20px)"}}
+    >
       <fieldset
         className="contents"
         disabled={mode !== "login"}
