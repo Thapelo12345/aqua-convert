@@ -78,7 +78,7 @@ export default function FormFront({
                 if (error) {
                   setLoad(false);
                   alert(
-                    `Facebook Login or Signup Failed!:\n ${result.error.message}`,
+                    `Facebook Login or Signup Failed!:\n ${error.code}`,
                   );
                   return;
                 }
