@@ -1,18 +1,42 @@
-"use client";
-import { ErrorBoundary } from "react-error-boundary";
-import ErrorDialog from "./components/errorHandlers/errorDialog";
+import { Metadata } from "next";
 import App from "./app";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://your-project.vercel.app"),
+  title:"Aqua-convert - website url",
+  description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+  keywords: ["convert", "merge", "pdf", "videos", "compress", "image to pdf", "merge pdf"],
+  applicationName: "Aqua-convert",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title:"Aqua-convert - current url",
+    description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+    url: "/",
+    siteName: "Aqua-convert",
+    type: "website",
+    images: ["/icons/AquaConvert Glossy Conversion Logo.png"], // 1200 x 630, in /public
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Aqua-convert",
+    description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+    images: ["/icons/AquaConvert Glossy Conversion Logo.png"],
+  },
+  robots: { 
+    index: true,
+    follow: true,
+  googleBot:{
+    index: true,
+    follow: true,
+    "max-snippet": -1,
+    "max-image-preview": "large"
+  }
+},
+
+}
 
 export default function Home() {
   return (
-    <ErrorBoundary 
-    fallbackRender={({ error }) => (
-        <ErrorDialog
-          errorMessage={error instanceof Error ? error.message : String(error)}
-        />
-      )}
-    >
       <App />
-    </ErrorBoundary>
   );
 }

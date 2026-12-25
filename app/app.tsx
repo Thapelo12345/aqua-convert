@@ -12,6 +12,8 @@ import HistoryList from "./components/historyList";
 import { getCloudData } from "./lib/stateFunctions";
 import { userStore } from "./stateManagement/userState";
 import CommentList from "./components/commentList";
+import { ErrorBoundary } from "react-error-boundary";
+import ErrorDialog from "./components/errorHandlers/errorDialog";
 
 const lobster = Lobster({
   weight: "400",
@@ -69,9 +71,17 @@ export default function App() {
   }, [pauseBackground]);
 
   return (
+     <ErrorBoundary 
+    fallbackRender={({ error }) => (
+        <ErrorDialog
+          errorMessage={error instanceof Error ? error.message : String(error)}
+        />
+      )}
+    >
     <main
       className={`relative flex flex-col p-0 m-0 w-screen min-h-screen overflow-x-hidden`}
     >
+      
       <FormDialog openDialog={openDialog} setDialog={setDialog} />
 
       {verificationTabOpen && (
@@ -146,5 +156,7 @@ export default function App() {
       </button>
       <Footer />
     </main>
+    </ErrorBoundary>
+
   );
 }
