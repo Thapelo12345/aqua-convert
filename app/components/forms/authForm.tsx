@@ -98,8 +98,8 @@ export default function FormDialog({ openDialog, setDialog }: PROPS) {
       <div className="container">
         {!notification && (
           <form
-            className={`form${mode === "signup" ? " form--signup" : ""}`}
-            style={{ backdropFilter: "blur(10px)"}}
+            className={`form${mode === "signup" ? " form--signup" : ""} bg-black/50`}
+            style={{ backdropFilter: "blur(20px)"}}
             onSubmit={async (e) => {
               e.preventDefault();
 
