@@ -111,18 +111,21 @@ export default function FormFront({
               setLoadAction("Logging in");
 
               try {
-                const result = await authClient.signIn.social({
+                const { error } = await authClient.signIn.social({
                   provider: "google",
                   callbackURL: "/",
                 });
 
-                if (result.error) {
+                if (error) {
                   setLoad(false);
                   alert(
                     `Google Login or Signup Failed!:\n ${result.error.message}`,
                   );
                   return;
                 }
+
+                debugger
+
                 scheduleSocialClose();
               } catch (err: unknown) {
                 setLoad(false);

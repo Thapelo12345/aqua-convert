@@ -123,7 +123,6 @@ async function loadComments(
         createdDate: comment.createdDate,
         commentMessage: comment.commentMessage,
       }))
-
        
       setIndexes(getPageIndexes(tempArray.length, currentPageNumber))
       

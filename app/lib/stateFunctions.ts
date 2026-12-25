@@ -111,7 +111,9 @@ async function getCloudData(
   signal?: AbortSignal
 ) {
 
+  debugger
   const setAppProcess = userStore.getState().setAppProcessing
+  
   try {
     setAuthLoading(true)
     setAppProcess(true)
@@ -128,14 +130,8 @@ async function getCloudData(
     
     if (signal?.aborted) return;
     const userDetails = cloudData.data;
-    if (
-      userStore.getState().userId !== userDetails.userId ||
-      signal?.aborted
-    ) {
-      return;
-    }
 
-    console.log('User Profile: \n', userDetails.image)
+    if (signal?.aborted) return;
 
     const { setName, setEmail, setAvatar, setItemsHistory } =
     userStore.getState();
@@ -149,9 +145,6 @@ async function getCloudData(
     alert(err instanceof Error ? err.message : "unknown cloud error!.");
   }
   finally{
-    // if (!signal?.aborted) load(false);
-    
-    console.log("Finish getting user Data!.")
     setAuthLoading(false)
     setAppProcess(false)
   }

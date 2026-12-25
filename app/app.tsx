@@ -1,6 +1,5 @@
 "use client";
-import { useState, useRef, useEffect, Suspense } from "react";
-import { ErrorBoundary } from "react-error-boundary";
+import { useState, useRef, useEffect } from "react";
 import PdfComponent from "./components/pdfs/pdfSection";
 import VideoComponent from "./components/videos/videoSection";
 import Footer from "./components/footer";
@@ -13,8 +12,6 @@ import HistoryList from "./components/historyList";
 import { getCloudData } from "./lib/stateFunctions";
 import { userStore } from "./stateManagement/userState";
 import CommentList from "./components/commentList";
-import SphereLoader from "./components/sphereLoader";
-import MiniError from "./components/errorHandlers/miniError";
 
 const lobster = Lobster({
   weight: "400",
@@ -29,7 +26,7 @@ export default function App() {
   const userIsLoggedIn = userStore((state) => state.userLoggedIn);
 
   const clear = userStore((state) => state.resetState);
-  const appProccessing = userStore((state) => state.appIsProcessing);
+  // const appProccessing = userStore((state) => state.appIsProcessing);
 
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -53,10 +50,10 @@ export default function App() {
         console.error(err)
         alert("Login Failed.")
       })
-     
     }
 
     return () => controller.abort();
+
   }, [session]);
 
   useEffect(() => {
