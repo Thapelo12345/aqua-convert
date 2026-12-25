@@ -71,11 +71,11 @@ export default function FormFront({
               setLoad(true);
               setLoadAction("Logging in");
               try {
-                const result = await authClient.signIn.social({
+                const { error } = await authClient.signIn.social({
                   provider: "facebook",
                   callbackURL: "/",
                 });
-                if (result.error) {
+                if (error) {
                   setLoad(false);
                   alert(
                     `Facebook Login or Signup Failed!:\n ${result.error.message}`,
