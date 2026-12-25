@@ -119,12 +119,10 @@ export default function FormFront({
                 if (error) {
                   setLoad(false);
                   alert(
-                    `Google Login or Signup Failed!:\n ${result.error.message}`,
+                    `Google Login or Signup Failed!:\n ${error.code}`,
                   );
                   return;
                 }
-
-                debugger
 
                 scheduleSocialClose();
               } catch (err: unknown) {
