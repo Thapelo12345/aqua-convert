@@ -31,7 +31,7 @@ export default function FormFront({
 }: PROPS) {
   return (
     <div className="form_front"
-    style={{ backdropFilter: "blur(20px)"}}
+    style={{ backdropFilter: "blur(15px)"}}
     >
       <fieldset
         className="contents"
