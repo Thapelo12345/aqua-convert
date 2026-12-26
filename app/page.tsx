@@ -3,24 +3,39 @@ import App from "./app";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aqua-convert.vercel.app/"),
-  title:"Aqua Convert - website aqua-convert.vercel.app",
-  description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+  title: "Convert Files Online | Aqua Convert",
+  description:
+    "Convert videos, images, and PDFs online in seconds. Fast, simple file conversion with Aqua Convert.",
   keywords: ["convert", "merge", "pdf", "videos", "compress", "image to pdf", "merge pdf"],
   applicationName: "Aqua convert",
   alternates: { canonical: "https://aqua-convert.vercel.app/" },
   openGraph: {
-    title:"Aqua Convert - aqua-convert.vercel.app",
-    description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+    title: "Convert Files Online with Aqua Convert",
+    description:
+      "Convert videos, images, and PDFs online in seconds. Fast, simple file conversion with Aqua Convert.",
     url: "https://aqua-convert.vercel.app/",
     siteName: "Aqua-convert",
     type: "website",
-    images: ["/icons/AquaConvert Glossy Conversion Logo.png"], // 1200 x 630, in /public
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Aqua Convert: convert files online. Video, image, and PDF tools. Start converting.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aqua Convert",
-    description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
-    images: ["/icons/AquaConvert Glossy Conversion Logo.png"],
+    title: "Convert Files Online | Aqua Convert",
+    description:
+      "Convert videos, images, and PDFs online in seconds. Fast, simple file conversion with Aqua Convert.",
+    images: [
+      {
+        url: "/og-image.png",
+        alt: "Aqua Convert: convert files online. Video, image, and PDF tools. Start converting.",
+      },
+    ],
   },
   robots: { 
     index: true,
