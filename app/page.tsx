@@ -3,14 +3,14 @@ import App from "./app";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://aqua-convert.vercel.app/"),
-  title:"Aqua-convert - website aqua-convert.vercel.app",
-  description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+  title:"Aqua Convert - website aqua-convert.vercel.app",
+  description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
   keywords: ["convert", "merge", "pdf", "videos", "compress", "image to pdf", "merge pdf"],
-  applicationName: "Aqua-convert",
+  applicationName: "Aqua convert",
   alternates: { canonical: "https://aqua-convert.vercel.app/" },
   openGraph: {
-    title:"Aqua-convert - current url",
-    description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+    title:"Aqua Convert - aqua-convert.vercel.app",
+    description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
     url: "https://aqua-convert.vercel.app/",
     siteName: "Aqua-convert",
     type: "website",
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aqua-convert",
-    description: "Aqua-Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
+    title: "Aqua Convert",
+    description: "Aqua Convert is your all-in-one online file conversion tool. Convert videos between MP4, AVI, 3GP and other formats, transform images into PDF documents, merge multiple PDFs, and compress PDF files effortlessly. Fast, simple, and reliable file conversion in one place.",
     images: ["/icons/AquaConvert Glossy Conversion Logo.png"],
   },
   robots: { 
