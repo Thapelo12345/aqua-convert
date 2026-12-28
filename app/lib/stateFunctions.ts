@@ -111,7 +111,6 @@ async function getCloudData(
   signal?: AbortSignal
 ) {
 
-  debugger
   const setAppProcess = userStore.getState().setAppProcessing
   
   try {

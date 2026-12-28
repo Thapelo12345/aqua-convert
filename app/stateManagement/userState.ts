@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export type HISTORY = {
 historyName: string;
@@ -49,7 +50,7 @@ type USER = {
   resetState: () => void;
 };
 
-const userStore = create<USER>()((set) => ({
+const userStore = create<USER>()(persist((set, _get, api) => ({
   userId: "",
   userLoggedIn: false,
   appIsProcessing: false,
@@ -82,16 +83,32 @@ const userStore = create<USER>()((set) => ({
   historyItems: [...state.historyItems, newHistoryItem] 
   })),
   setPostingComment: (newValue: boolean)=> set({userIsPostingComment: newValue}),
-  resetState: () => set({
-    userId: "",
-    userLoggedIn: false,
-    userAvatarUrl: "",
-    name: "",
-    email: "",
-    usersComments: [],
-    totalComments: 0,
-    historyItems: [],
-    userIsPostingComment: false,
+  resetState: () => {
+    set({
+      userId: "",
+      userLoggedIn: false,
+      appIsProcessing: false,
+      userAvatarUrl: "",
+      name: "",
+      email: "",
+      usersComments: [],
+      totalComments: 0,
+      userIsPostingComment: false,
+      historyItems: [],
+    });
+    api.persist.clearStorage();
+  },
+}), {
+  name: 'user-store',
+  partialize: (state) => ({
+    userId: state.userId,
+    userLoggedIn: state.userLoggedIn,
+    userAvatarUrl: state.userAvatarUrl,
+    name: state.name,
+    email: state.email,
+    usersComments: state.usersComments,
+    totalComments: state.totalComments,
+    historyItems: state.historyItems,
   }),
 }));
 

@@ -28,7 +28,6 @@ export default function App() {
   const userIsLoggedIn = userStore((state) => state.userLoggedIn);
 
   const clear = userStore((state) => state.resetState);
-  // const appProccessing = userStore((state) => state.appIsProcessing);
 
   const [authLoading, setAuthLoading] = useState(false);
 

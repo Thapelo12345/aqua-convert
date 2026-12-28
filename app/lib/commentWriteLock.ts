@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ObjectId } from "mongodb";
 import type { Document } from "mongodb";
 import mongoose from "mongoose";
 import { connectDB } from "./mongooseConnection";
@@ -7,10 +8,16 @@ const LOCK_TIMEOUT_MS = 5000;
 const LOCK_POLL_INTERVAL_MS = 50;
 
 type AuthUserDocument = Omit<Document, "_id"> & {
-  _id: string;
+  _id: string | ObjectId;
   commentWriteLock?: string;
   commentDeletionPending?: boolean;
 };
+
+function getUserIdFilter(userId: string) {
+  const ids: (string | ObjectId)[] = [userId];
+  if (/^[\da-f]{24}$/i.test(userId)) ids.push(new ObjectId(userId));
+  return { _id: { $in: ids } };
+}
 
 function getUserCollection() {
   const db = mongoose.connection.db;
@@ -37,7 +44,7 @@ export async function withCommentWriteLock<T>(
   while (Date.now() < deadline) {
     const result = await users.updateOne(
       {
-        _id: userId,
+        ...getUserIdFilter(userId),
         commentWriteLock: { $exists: false },
         commentDeletionPending: { $ne: true },
       },
@@ -49,7 +56,7 @@ export async function withCommentWriteLock<T>(
         return await writeComment();
       } finally {
         const released = await users.updateOne(
-          { _id: userId, commentWriteLock: lockId },
+          { ...getUserIdFilter(userId), commentWriteLock: lockId },
           { $unset: { commentWriteLock: "" } },
         );
         if (released.matchedCount !== 1)
@@ -58,7 +65,7 @@ export async function withCommentWriteLock<T>(
     }
 
     const user = await users.findOne(
-      { _id: userId },
+      getUserIdFilter(userId),
       { projection: { commentWriteLock: 1, commentDeletionPending: 1 } },
     );
     if (!user || user.commentDeletionPending === true)
@@ -85,7 +92,7 @@ export async function blockCommentWritesForDeletion(
   while (Date.now() < deadline) {
     const result = await users.updateOne(
       {
-        _id: userId,
+        ...getUserIdFilter(userId),
         commentWriteLock: { $exists: false },
         commentDeletionPending: { $ne: true },
       },
@@ -95,7 +102,7 @@ export async function blockCommentWritesForDeletion(
     if (result.matchedCount === 1) return;
 
     const user = await users.findOne(
-      { _id: userId },
+      getUserIdFilter(userId),
       { projection: { commentWriteLock: 1, commentDeletionPending: 1 } },
     );
     if (!user) return;
