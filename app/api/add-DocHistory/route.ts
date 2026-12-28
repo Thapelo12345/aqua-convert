@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const updatedRecord = await User.findByIdAndUpdate(
     userId,
     {$push: {historyItems: { $each: newHistoryItems, $slice: -200 }}},
-    {new: true, runValidators: true},
+    { returnDocument: "after", runValidators: true },
     );
 
     if (!updatedRecord) {

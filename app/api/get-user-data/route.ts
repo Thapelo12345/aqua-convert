@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
           $set: { historyItems: { $ifNull: ["$historyItems", []] }, image: { $ifNull: ["$image", ""] }},
         },
       ],
-      { new: true, updatePipeline: true },
+      { returnDocument: "after", updatePipeline: true },
     ).select("name email image historyItems -_id");
 
     if (!user) {

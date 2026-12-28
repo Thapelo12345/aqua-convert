@@ -45,7 +45,7 @@ export async function PUT(req: NextRequest) {
     const updated = await Comment.findOneAndUpdate(
       { _id: parsedBody.data.commentId, ownerId: session.user.id },
       { commentMessage: parsedBody.data.newCommentMessage },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!updated) {

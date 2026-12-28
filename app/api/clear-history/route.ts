@@ -18,7 +18,7 @@ export async function DELETE(req: NextRequest) {
     const user = await User.findByIdAndUpdate(
       id,
       { $set: { historyItems: [] } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!user) {
