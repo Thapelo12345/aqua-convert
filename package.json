@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "copy-ffmpeg": "node -e \"const fs=require('fs');for(const p of ['ffmpeg','core'])fs.cpSync('node_modules/@ffmpeg/'+p+'/dist/esm','public/ffmpeg/'+p,{recursive:true})\"",
+    "predev": "npm run copy-ffmpeg",
+    "prebuild": "npm run copy-ffmpeg",
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
