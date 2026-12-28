@@ -7,6 +7,8 @@ import {
   withCommentWriteLock,
 } from "@/app/lib/commentWriteLock";
 
+class CommentRequestConflictError extends Error {}
+
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
 
@@ -30,34 +32,62 @@ export async function POST(req: NextRequest) {
   const expireDate = getExpireDate(createdDate);
 
   try {
-    const { commentMessage } = await req.json()
+    const { commentMessage, requestId } = await req.json()
 
-    if(!commentMessage) throw new Error("No Comment Message was Recieved!.")
+    if (
+      typeof commentMessage !== "string" ||
+      !commentMessage.trim() ||
+      typeof requestId !== "string" ||
+      !/^[\da-f]{24}$/i.test(requestId)
+    ) {
+      return NextResponse.json(
+        { message: "Invalid comment request." },
+        { status: 400 },
+      );
+    }
 
-    const newComment = new Comment({
-      ownerAvatar: userImage,
-      ownerId: userId,
-      ownerName: userName,
-      createdDate,
-      expireDate,
-      commentMessage,
+    const savedComment = await withCommentWriteLock(userId, async () => {
+      const existingComment = await Comment.findById(requestId);
+      if (existingComment) {
+        if (
+          existingComment.ownerId !== userId ||
+          existingComment.commentMessage !== commentMessage
+        ) {
+          throw new CommentRequestConflictError(
+            "The request ID is already associated with another comment.",
+          );
+        }
+        return existingComment;
+      }
+
+      const newComment = new Comment({
+        _id: requestId,
+        ownerAvatar: userImage,
+        ownerId: userId,
+        ownerName: userName,
+        createdDate,
+        expireDate,
+        commentMessage,
+      });
+
+      return newComment.save();
     });
-
-    await withCommentWriteLock(userId, () => newComment.save());
 
     return NextResponse.json(
       {
         message: "Comment posted successfully",
-        CloudCommentId: newComment._id,
-        ownerAvatar: newComment.ownerAvatar,
-        ownerName: newComment.ownerName,
-        createdDate: newComment.createdDate,
+        CloudCommentId: savedComment._id,
+        ownerAvatar: savedComment.ownerAvatar,
+        ownerName: savedComment.ownerName,
+        createdDate: savedComment.createdDate,
       },
       { status: 200 },
     );
   } catch (err: unknown) {
     console.error("This is new comment Error:\n", err)
     if (err instanceof CommentWriteUnavailableError)
+      return NextResponse.json({ message: err.message }, { status: 409 });
+    if (err instanceof CommentRequestConflictError)
       return NextResponse.json({ message: err.message }, { status: 409 });
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }

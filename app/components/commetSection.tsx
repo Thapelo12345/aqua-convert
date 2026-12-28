@@ -12,6 +12,10 @@ export default function CommentSection(){
 
     const commentMessageRef = useRef("")
     const postingRef = useRef(false)
+    const pendingSubmissionRef = useRef<{
+        requestId: string;
+        commentMessage: string;
+    } | null>(null)
 
     const textareaRef = useRef<HTMLTextAreaElement>(null)
     const [posting, setPosting] = useState(false)
@@ -51,6 +55,18 @@ export default function CommentSection(){
             const commentMessage = commentMessageRef.current.trim()
             if(commentMessage === "") return
             postingRef.current = true
+            if (
+                !pendingSubmissionRef.current ||
+                pendingSubmissionRef.current.commentMessage !== commentMessage
+            ) {
+                const randomBytes = crypto.getRandomValues(new Uint8Array(12))
+                pendingSubmissionRef.current = {
+                    requestId: Array.from(randomBytes, (byte) =>
+                        byte.toString(16).padStart(2, "0"),
+                    ).join(""),
+                    commentMessage,
+                }
+            }
 
             const [ ownerAvatar, ownerId, ownerName] = [userImage, userId, userName]
 
@@ -63,7 +79,7 @@ export default function CommentSection(){
             const waitingForId = await fetch("/api/new-comment",{
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ commentMessage })
+                body: JSON.stringify(pendingSubmissionRef.current)
             })
             
             if(!waitingForId.ok) throw new Error("Failed to post comment")
@@ -76,6 +92,7 @@ export default function CommentSection(){
             ) {throw new Error("Invalid comment response.")}
 
             const commentId = data.CloudCommentId
+            pendingSubmissionRef.current = null
 
            
             addComment({

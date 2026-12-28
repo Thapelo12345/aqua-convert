@@ -15,7 +15,7 @@ export async function GET(req: NextRequest ) {
       return NextResponse.json({message: "No cloud Comments!."}, {status: 200})
 
     const allComments = await Comment.find()
-    .sort({ createdDate: -1 })
+    .sort({ createdDate: -1, _id: -1 })
     .skip((page - 1) * 4)
     .limit(4)
 
